@@ -1,4 +1,8 @@
+import { Link, useLocation } from "react-router-dom";
+
 export default function BottomNav() {
+  const location = useLocation();
+
   return (
     <nav
       style={{
@@ -19,30 +23,31 @@ export default function BottomNav() {
         zIndex: 50,
       }}
     >
-      <NavItem icon="🏠" label="الرئيسية" active />
-      <NavItem icon="📖" label="القرآن" />
-      <NavItem icon="✅" label="المهام" />
-      <NavItem icon="💪" label="الصحة" />
-      <NavItem icon="👤" label="أنا" />
+      <NavItem to="/" icon="🏠" label="الرئيسية" active={location.pathname === "/"} />
+      <NavItem to="/quran" icon="📖" label="القرآن" active={location.pathname === "/quran"} />
+      <NavItem to="/" icon="✅" label="المهام" active={false} />
+      <NavItem to="/" icon="💪" label="الصحة" active={false} />
+      <NavItem to="/" icon="👤" label="أنا" active={false} />
     </nav>
   );
 }
 
-function NavItem({ icon, label, active }) {
+function NavItem({ to, icon, label, active }) {
   return (
-    <button
+    <Link
+      to={to}
       style={{
-        border: "none",
-        background: active ? "#F3E8FF" : "transparent",
+        textDecoration: "none",
         borderRadius: "20px",
         padding: "10px 6px",
         color: active ? "#5B21B6" : "#7C6F91",
         fontWeight: active ? "700" : "500",
-        cursor: "pointer",
+        background: active ? "#F3E8FF" : "transparent",
+        textAlign: "center",
       }}
     >
       <div style={{ fontSize: "20px" }}>{icon}</div>
       <div style={{ fontSize: "12px", marginTop: "4px" }}>{label}</div>
-    </button>
+    </Link>
   );
 }
