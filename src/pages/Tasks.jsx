@@ -1,7 +1,9 @@
 import { useState } from "react";
 import BottomNav from "../components/layout/BottomNav";
 import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
 import TaskCard from "../components/tasks/TaskCard";
+import { colors } from "../theme/colors";
 
 export default function Tasks() {
   const [tasks, setTasks] = useState([
@@ -10,12 +12,14 @@ export default function Tasks() {
     { id: 3, title: "قراءة 20 صفحة", status: "pending", icon: "📚" },
   ]);
 
+  const [newTask, setNewTask] = useState("");
+
   const completed = tasks.filter((task) => task.status === "done").length;
   const progress = Math.round((completed / tasks.length) * 100);
 
   function toggleTask(id) {
-    setTasks((currentTasks) =>
-      currentTasks.map((task) =>
+    setTasks((current) =>
+      current.map((task) =>
         task.id === id
           ? { ...task, status: task.status === "done" ? "pending" : "done" }
           : task
@@ -23,93 +27,105 @@ export default function Tasks() {
     );
   }
 
+  function addTask() {
+    if (!newTask.trim()) return;
+
+    setTasks((current) => [
+      ...current,
+      {
+        id: Date.now(),
+        title: newTask,
+        status: "pending",
+        icon: "🌸",
+      },
+    ]);
+
+    setNewTask("");
+  }
+
   return (
     <div
       style={{
         minHeight: "100vh",
-        background: "#F8F5FF",
+        background: colors.background,
         padding: "40px",
         paddingBottom: "120px",
         direction: "rtl",
       }}
     >
-      <header style={{ textAlign: "center", marginBottom: "24px" }}>
-        <div style={{ color: "#7C3AED", fontWeight: "800" }}>✅ المهام</div>
+      <header style={{ textAlign: "center", marginBottom: "28px" }}>
+        <div style={{ color: colors.primary, fontWeight: "700" }}>
+          ✅ المهام
+        </div>
 
-        <h1 style={{ color: "#4C1D95", fontSize: "44px", margin: "8px 0" }}>
+        <h1 style={{ color: colors.primaryDark, fontSize: "42px", margin: "8px 0" }}>
           خطة اليوم
         </h1>
 
-        <p style={{ color: "#7C6F91", margin: 0 }}>
-          خطوات صغيرة تصنع يومًا أجمل
-        </p>
+        <p style={{ color: colors.muted }}>أنجزي شيئًا صغيرًا اليوم 🌸</p>
       </header>
 
       <Card>
         <div style={{ textAlign: "center" }}>
-          <div style={{ color: "#7C6F91", fontWeight: "700" }}>إنجاز المهام</div>
-
-          <div
-            style={{
-              color: "#5B21B6",
-              fontSize: "46px",
-              fontWeight: "900",
-              marginTop: "8px",
-            }}
-          >
+          <h2 style={{ color: colors.primaryDark, marginBottom: "10px" }}>
             {progress}%
-          </div>
+          </h2>
 
-          <div style={{ color: "#7C6F91", marginTop: "6px" }}>
+          <div style={{ color: colors.muted }}>
             {completed} من {tasks.length} مكتملة
           </div>
 
           <div
             style={{
-              height: "12px",
-              background: "#E9D5FF",
+              marginTop: "18px",
+              height: "10px",
+              background: colors.primarySoft,
               borderRadius: "999px",
               overflow: "hidden",
-              marginTop: "18px",
             }}
           >
             <div
               style={{
                 width: `${progress}%`,
                 height: "100%",
-                background: "linear-gradient(90deg,#7C3AED,#EC4899)",
-                borderRadius: "999px",
+                background: `linear-gradient(90deg, ${colors.primary}, ${colors.pink})`,
               }}
             />
           </div>
         </div>
       </Card>
 
-      <div style={{ marginTop: "24px", display: "grid", gap: "16px" }}>
+      <div style={{ marginTop: "24px" }}>
+        <Card>
+          <input
+            value={newTask}
+            onChange={(e) => setNewTask(e.target.value)}
+            placeholder="اكتبي مهمة جديدة..."
+            style={{
+              width: "100%",
+              border: "1px solid rgba(168,85,247,.18)",
+              borderRadius: "18px",
+              padding: "14px",
+              outline: "none",
+              color: colors.text,
+              fontSize: "15px",
+              boxSizing: "border-box",
+            }}
+          />
+
+          <div style={{ marginTop: "14px" }}>
+            <Button onClick={addTask}>+ إضافة مهمة جديدة</Button>
+          </div>
+        </Card>
+      </div>
+
+      <div style={{ display: "grid", gap: "16px", marginTop: "24px" }}>
         {tasks.map((task) => (
           <div key={task.id} onClick={() => toggleTask(task.id)}>
             <TaskCard title={task.title} status={task.status} icon={task.icon} />
           </div>
         ))}
       </div>
-
-      <button
-        style={{
-          marginTop: "22px",
-          width: "100%",
-          border: "none",
-          borderRadius: "22px",
-          padding: "16px",
-          background: "linear-gradient(90deg,#7C3AED,#EC4899)",
-          color: "white",
-          fontWeight: "900",
-          fontSize: "15px",
-          cursor: "pointer",
-          boxShadow: "0 18px 45px rgba(124,58,237,.24)",
-        }}
-      >
-        + إضافة مهمة جديدة
-      </button>
 
       <BottomNav />
     </div>
